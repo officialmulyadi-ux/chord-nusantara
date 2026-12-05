@@ -1,0 +1,43 @@
+name: Build CHORD NUSANTARA APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode aplikasi
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Ekstrak proyek Android
+        run: |
+          unzip -q Chord_Nusantara_Android_Studio_Project.zip -d android-src
+
+      - name: Build APK
+        run: |
+          PROJECT_DIR=$(dirname "$(find android-src -name settings.gradle.kts -print -quit)")
+          test -n "$PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CHORD-NUSANTARA-APK
+          path: android-src/**/build/outputs/apk/debug/*.apk
+          
