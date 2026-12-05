@@ -1,3 +1,17 @@
+
+      - name: Samakan versi Java dan Kotlin
+        run: |
+          PROJECT_DIR=$(dirname "$(find android-src -name settings.gradle.kts -print -quit)")
+          cat >> "$PROJECT_DIR/app/build.gradle.kts" <<'EOF'
+          
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
 name: Build CHORD NUSANTARA APK
 
 on:
